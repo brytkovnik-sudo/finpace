@@ -154,7 +154,7 @@ main,.bar{width:calc(100% - 28px)}
 dialog{padding:18px}.fields{gap:10px}
 }
 @media(max-width:370px){.bar .blue{font-size:0;gap:0;padding:0;width:35px;height:35px}.bar .blue:before{content:'+';font-size:22px}.grid .icon{display:none}.stats small{font-size:11px}}
-</style>
+article{overflow-wrap:anywhere}summary{cursor:pointer;color:var(--brand);font-weight:bold;font-size:14px}article h3{margin:8px 0}article p{margin:10px 0} [hidden]{display:none!important}</style>
 <script>if(location.hash.includes("tgWebApp"))document.write('<script src="https://telegram.org/js/telegram-web-app.js?65"><\/script>')</script></head><body>
 <header><div class=bar><logo><svg viewBox="0 0 40 40" fill=currentColor><path d="M1 22Q14 2 25 12L33 17Q21 13 14 22T1 22M4 29Q11 34 20 24T39 22Q32 22 25 31T4 29"/></svg>FINPACE</logo><nav></nav><div class=row><button class=themeBtn aria-label="Оформление" onclick="appearance()"></button><button class=blue aria-label="Добавить" onclick="add()">＋ Добавить</button><button class=avatar aria-label="Мой профиль" onclick="settings()">Я</button></div></div></header><main></main><dialog></dialog><script>const $=q=>document.querySelector(q),dlg=$('dialog'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),date=d=>new Date(d+'T12:00'),iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),shift=(d,n)=>iso(new Date(+date(d)+86400000*n)),fmt=d=>date(d).toLocaleDateString('ru',{day:'numeric',month:'long'}),now=()=>iso(new Date()),num=n=>(+n).toFixed(2).replace('.',','),join=a=>a.join('')
 let day=now(),page=0,idx=0
@@ -195,7 +195,7 @@ function emptyGoals(){return '<article><b>Добавь первую дистан
 const rows=()=>db.rows.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id),times=i=>rows().filter(r=>r.type==2&&r.i==i),cur=i=>+(times(i)[0]?.sec||db.goals[i].start),left=()=>Math.round((date(db.end)-date(now()))/86400000)
 function go(i){page=i;draw();scrollTo(0,0)}
 function cards(){if(!db.goals.length)return emptyGoals();return `<div class=grid>${join(db.goals.map((g,i)=>`<article onclick="idx=${i};go(2)" tabindex=0 onkeydown="if(event.key==='Enter')this.click()"><div class=title><span class=icon>${icon([5,5,7,8][i]||5)}</span>${esc(g.name)}</div><div class=num>${num(cur(i))} <small>с</small></div><div class=row><small>Цель ${num(g.target)} с</small><span class=pill>${cur(i)>+g.target?'Ещё '+num(cur(i)-g.target)+' с':'Цель взята'}</span></div></article>`))}</div>`}
-function list(a){return join(a.map(r=>`<div class="entry row"><div><b>${esc([r.owner+' · Вода',r.owner+' · Зал',db.goals[r.i]?.name+' · '+num(r.sec)+' с','Состояние'][r.type])}</b><br><small>${fmt(r.date)} · ${esc(r.type<2?[r.time,r.status,r.min+' мин',r.m&&r.m+' м',r.sets?.replaceAll('\n',' · ')].filter(Boolean).join(' · '):r.type==2?'Контрольный заплыв':[r.feel,'Сон '+r.sleep+' ч','Усталость '+r.tired+'/10',r.kg&&r.kg+' кг','Питание — '+r.food,'Восстановление — '+r.rest].filter(Boolean).join(' · '))}</small><div>${esc([r.at&&'Сбой на '+r.at+' м',r.tech,r.note].filter(Boolean).join(' · '))}</div></div>${btn(icon(9),`edit(${r.type},${r.id})`,'soft')}</div>`))||'<p class=muted>Записей пока нет.</p>'}
+function list(a){return join(a.map(r=>`<div class="entry row"><div><b>${esc([r.owner+' · Вода',r.owner+' · Зал',db.goals[r.i]?.name+' · '+num(r.sec)+' с','Состояние'][r.type])}</b><br><small>${fmt(r.date)} · ${esc(r.type<2?[r.time,r.status,r.min+' мин',r.m&&r.m+' м',r.sets?.replaceAll('\n',' · ')].filter(Boolean).join(' · '):r.type==2?'Контрольный заплыв':[r.feel,'Сон '+r.sleep+' ч','Усталость '+r.tired+'/10',r.kg&&r.kg+' кг','Питание — '+r.food,'Восстановление — '+r.rest].filter(Boolean).join(' · '))}</small><div>${esc([issues.indexOf(r.issue)>0&&issues[observation(r).k],r.planM&&'Ориентир '+r.planM+' м',r.factM&&'Выход '+r.factM+' м',r.at&&'Сбой на '+r.at+' м',r.tech,r.note].filter(Boolean).join(' · '))}</div></div>${btn(icon(9),`edit(${r.type},${r.id})`,'soft')}</div>`))||'<p class=muted>Записей пока нет.</p>'}
 function calendar(){
 let start=shift(day,-((date(day).getDay()+6)%7)),days=Array.from({length:7},(_,i)=>shift(start,i)),a=rows().filter(r=>days.includes(r.date)&&r.type<2),done=a.filter(r=>r.status=='Выполнено')
 return head('Календарь',`<div class=row>${btn('‹',"moveDay(-7)",'soft')}<small>${fmt(start)} – ${fmt(days[6])}</small>${btn('›','moveDay(7)','soft')}</div>`)+`<article><div class=week>${join(days.map((d,i)=>btn(`<small>${'Пн Вт Ср Чт Пт Сб Вс'.split(' ')[i]}</small><b>${+d.slice(-2)}</b>${join(a.filter(r=>r.date==d).map(r=>`<i style="background:${r.type?'#ffa952':'#56ddeb'}"></i>`))||' '}`,`day='${d}';draw()`,'day '+(d==day?'on':''))))}</div><div class="entry row"><b>${day==now()?'Сегодня, ':''}${fmt(day)}</b>${btn('＋ Тренировка','add(true)','link')}</div>${list(rows().filter(r=>r.date==day).sort((a,b)=>(a.time||'').localeCompare(b.time||'')))}<div class=entry><small>За неделю выполнено ${done.length} из ${a.length} тренировок · ${done.reduce((s,r)=>s+ +r.min,0)} мин · 🟦 Вода   🟧 Зал</small></div></article>`
@@ -209,9 +209,53 @@ function progress(){if(!db.goals.length)return head("Прогресс")+emptyGoa
 let g=db.goals[idx],a=times(idx),diff=cur(idx)-g.target
 return head('Прогресс',btn('＋ Дистанция','goal()','link'))+cards()+head(esc(g.name),btn('Изменить цель',`goal(${idx})`,'link'))+`<article>Старт ${num(g.start)} с · Сейчас ${num(cur(idx))} с · Цель ${num(g.target)} с${graph([+g.start,...a.slice().reverse().map(r=>+r.sec)],+g.target)}<p>${diff<=0?'Цель достигнута!':left()>0?`До ${fmt(db.end)} осталось убрать ${num(diff)} с. При равномерном прогрессе ориентир на ${fmt(shift(now(),Math.min(14,left())))} — ${num(cur(idx)-diff*Math.min(14,left())/left())} с. Это план, а не прогноз.`:'Обнови дату старта в профиле.'}</p>${btn('＋ Результат','edit(2)','blue')}${list(a)}</article>`
 }
-function tip(){if(!db.goals.length)return "";
-let s=rows().find(r=>r.type==3),f=rows().find(r=>r.tech||r.at),i=db.goals.map((g,i)=>i).sort((a,b)=>cur(b)/db.goals[b].target-cur(a)/db.goals[a].target)[0]
-return head('Следующая тренировка')+`<article>${s&&s.date>=shift(now(),-1)&&(+s.tired>=7||s.feel=='Плохое')?'Перед занятием покажи тренеру оценку усталости и обсуди нагрузку.':f?`В прошлой записи (${fmt(f.date)}) отмечено изменение техники ${f.at?'на '+esc(f.at)+' м':''}. Попроси тренера отметить момент сбоя на таком же отрезке и сравни записи.`:cur(i)>db.goals[i].target?`Больше всего до цели в процентах остаётся на дистанции «${esc(db.goals[i].name)}». На следующем контрольном заплыве отметь, когда начинают сгибаться колени и меняться частота движений.`:'Все цели достигнуты. Обсуди с тренером следующий старт.'}</article>`
+const issues=['Без оценки','Без ошибок','Ранний выход из воды после старта','Ранний выход после поворота','Сгибаются колени','Сбивается частота','Потеря скорости на финише','Ошибка на старте','Ошибка на повороте','Другое']
+issues[2]='Раннее всплытие после старта'
+issues[3]='Раннее всплытие после поворота'
+const focusActions={4:'Попроси тренера сравнить положение коленей в начале и конце отрезка. Отметь, где меняется движение.',5:'Сравни число циклов на двух равных отрезках в начале и в конце дистанции. Запиши оба значения.',6:'Запиши время двух последних равных отрезков и сравни их с тренером.',7:'Попроси тренера снять старт сбоку. Вместе проверьте вход в воду и положение тела.',8:'Попроси тренера посмотреть подход к стенке и отталкивание. Запиши, в какой фазе теряется скорость.',9:'Покажи заметку тренеру и выберите один признак, по которому проверите исправление.'}
+function observation(r){
+ let k=issues.indexOf(r.issue),under=k===2||k===3,measured=under&&+r.planM>0&&r.factM!==''&&+r.factM>=0
+ if(measured&&+r.factM>=+r.planM)k=1
+ return {r,k,measured,group:r.type===2?String(r.i):r.scope||'water'}
+}
+function evidence(o){
+ let r=o.r
+ return [fmt(r.date),o.measured?'Выход на '+r.factM+' м при ориентире '+r.planM+' м':issues[o.k],o.k>1&&r.at&&'Сбой на '+r.at+' м'].filter(Boolean).join(' · ')
+}
+function tip(){
+ const title=head('Следующая тренировка'),recent=rows().filter(r=>r.date<=now()&&r.date>=shift(now(),-27))
+ const state=recent.find(r=>r.type===3&&r.date>=shift(now(),-1))
+ if(state&&(+state.tired>=7||state.feel==='Плохое'))return title+'<article><b>Обсуди нагрузку с тренером</b><p>Перед занятием расскажи о самочувствии.</p><small>'+esc(fmt(state.date)+' · Усталость '+state.tired+'/10 · Самочувствие — '+String(state.feel||'').toLowerCase())+'</small></article>'
+ const history=recent.filter(r=>r.type===2||r.type===0&&r.status==='Выполнено').map(observation).filter(o=>o.k>0&&(page!==2||o.group===String(idx)))
+ const latest=history.filter((o,i)=>history.findIndex(t=>t.group===o.group)===i)
+ const last=latest.find(o=>o.k>1)||latest[0]
+ if(!last)return title+'<article><b>Пока нет оценок техники за 28 дней</b><p class=muted>После заплыва выбери «Техника» в результате или выполненной тренировке в воде. По одному времени причину отставания определить нельзя.</p>'+btn('Записать тренировку','edit(0)','soft')+'</article>'
+ const {r,k,group}=last,scope=group==='water'?'Вода':db.goals[group]?.name||'Заплыв'
+ if(k===1)return title+'<article><b>'+esc(scope)+'</b><p>В последней оценке нет отмеченной ошибки. На следующей тренировке проверь, сохраняется ли результат.</p><small>'+esc(evidence(last))+'</small></article>'
+ const samples=history.filter(o=>o.group===group).slice(0,5),same=samples.filter(o=>o.k===k),repeated=new Set(same.map(o=>o.r.date)).size>1
+ let advice=focusActions[k]
+ if(k===2||k===3){
+ const phase=k===2?'после старта':'после поворота'
+ advice=+r.planM>0?'Напомни тренеру про согласованный ориентир выхода '+phase+' — '+r.planM+' м. Если задание остаётся в плане, попроси отметить фактический выход.':'Согласуй с тренером точку выхода '+phase+' и попроси отметить фактическое расстояние.'
+ advice+=' Подводный отрезок выполняй только под непосредственным наблюдением тренера. Всплывай раньше, если нужно.'
+ }
+ return title+'<article><small>'+esc(scope)+' · '+(repeated?'Ошибка повторяется':'Последнее наблюдение')+'</small><h3>'+esc(issues[k])+'</h3><p>'+esc(advice)+'</p><small>'+esc(evidence(last))+'</small>'+(r.tech?'<p class=muted>'+esc(r.tech)+'</p>':'')+'<details class=entry><summary>Как выбрана подсказка · '+same.length+' из '+samples.length+'</summary><p class=muted>Сравниваем до пяти последних оценок за 28 дней по этой дистанции или группе. Учитываем только отмеченную технику и замеры.</p>'+samples.map(o=>'<p class=muted>'+esc(evidence(o))+'</p>').join('')+'</details>'+btn('Изменить оценку','edit('+r.type+','+Number(r.id)+')','link')+'</article>'
+}
+function techniqueFields(r,type){
+ const select=$('[name=issue]'),a=$('[name=planM]'),b=$('[name=factM]')
+ if(!select)return
+ select.parentElement.classList.add('wide')
+ if(type===0){
+ const box=document.createElement('label');box.className='wide'
+ box.innerHTML='Дистанция для анализа<select name="scope"><option value="water">Вода · без дистанции</option>'+db.goals.map((g,i)=>'<option value="'+i+'">'+esc(g.name)+'</option>').join('')+'</select>'
+ select.parentElement.before(box);box.querySelector('select').value=r.scope||'water'
+ }
+ function change(){
+ const under=[2,3].includes(select.selectedIndex)
+ for(const x of [a,b])x.parentElement.hidden=!under
+ const at=$('[name=at]');at.parentElement.hidden=under||select.selectedIndex===1
+ }
+ select.onchange=change;change()
 }
 function draw(){syncBack();$('.avatar').textContent=Array.from(db.nick||tg?.initDataUnsafe?.user?.first_name||'Я')[0].toUpperCase();
 $('nav').innerHTML=join(tabs.map((s,i)=>btn(icon(i)+s,`go(${i})`,i==page?'on':'')))
@@ -234,10 +278,11 @@ function edit(type,id){if(type===2&&!db.goals.length)return goal();
 let r=db.rows.find(x=>x.id===id)||{},fields=[['date','Дата','date',type>=2&&day>now()?now():day,type>=2?'max='+now():'']]
 if(type<2)fields.push(['time','Начало','time','17:00'],['owner','Занятие',['С тренером','Самостоятельно']],['status','Статус',['В плане','Выполнено','Пропущено']],['min','Минуты','number',type?45:135,'min=1'],...type?[['sets','Упражнения · по строке на подход (например, присед 60 кг × 12)','area']]:[['m','Объём, м','number','','optional']])
 if(type==2)fields.push(['i','Дистанция',db.goals.map(g=>g.name),idx],['sec','Время, с','number','','min=0.01'])
-if(type==2||type==0)fields.push(['at','Сбой техники, м','number','','optional'],['tech','Что изменилось на финише? Колени, частота, усталость бёдер','area'])
+if(type==2||type==0)fields.push(['issue','Техника · главное наблюдение',issues],['planM','Ориентир тренера, м','number','','optional min=0.01'],['factM','Фактический выход, м','number','','optional'],['at','Сбой техники, м','number','','optional'],['tech','Комментарий к технике','area'])
 if(type==3)fields.push(['feel','Самочувствие',['Хорошее','Среднее','Плохое']],['sleep','Сон, ч','number','','max=24'],['tired','Усталость 0–10','number','','max=10'],['kg','Масса, кг','number','','optional'],['food','План питания',['Без отметки','Выполнен','Частично','Пропущен']],['rest','Восстановление',['Без отметки','Выполнено','Частично','Пропущено']])
 fields.push(['note','Заметки','area'])
-form(types[type],r,fields,x=>{day=x.date;if(type==2)idx=+x.i;if(id)Object.assign(r,x);else db.rows.push({...x,id:Date.now(),type});if(type==2)page=2;if(type==3)page=4;if(type<2&&page!=0&&page!=1&&!(page==3&&type==1))page=1})
+form(types[type],r,fields,x=>{if(type===0||type===2){if(![2,3].includes(issues.indexOf(x.issue)))x.planM=x.factM='';else x.at='';if(x.issue===issues[1])x.at=''}day=x.date;if(type==2)idx=+x.i;if(id)Object.assign(r,x);else db.rows.push({...x,id:Date.now(),type});if(type==2)page=2;if(type==3)page=4;if(type<2&&page!=0&&page!=1&&!(page==3&&type==1))page=1})
+if(type===0||type===2)techniqueFields(r,type)
 }
 if(tg){
  tg.ready()
