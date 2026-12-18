@@ -154,7 +154,18 @@ main,.bar{width:calc(100% - 28px)}
 dialog{padding:18px}.fields{gap:10px}
 }
 @media(max-width:370px){.bar .blue{font-size:0;gap:0;padding:0;width:35px;height:35px}.bar .blue:before{content:'+';font-size:22px}.grid .icon{display:none}.stats small{font-size:11px}}
-article{overflow-wrap:anywhere}summary{cursor:pointer;color:var(--brand);font-weight:bold;font-size:14px}article h3{margin:8px 0}article p{margin:10px 0} [hidden]{display:none!important}.focusBox,.faultCard{margin:12px 0}.faultLink{padding:6px 0;font-size:18px;letter-spacing:-.6px}.focusBox p,.faultCard p{white-space:pre-line}.checks label:has(input){display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--edge);color:var(--ink)}.checks input{width:20px;height:20px;flex:none;accent-color:var(--primary)}.checks label:last-child{display:block;margin-top:12px}.extraBox{padding:10px 0}.faultCard h3{margin:6px 0 10px}.faultCard .pill{display:inline-block}dialog{overscroll-behavior:contain}dialog>.row:first-child{position:sticky;top:-1px;background:var(--card);z-index:1}</style>
+article{overflow-wrap:anywhere}summary{cursor:pointer;color:var(--brand);font-weight:bold;font-size:14px}article h3{margin:8px 0}article p{margin:10px 0} [hidden]{display:none!important}.focusBox,.faultCard{margin:12px 0}.faultLink{padding:6px 0;font-size:18px;letter-spacing:-.6px}.focusBox p,.faultCard p{white-space:pre-line}.checks label:has(input){display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--edge);color:var(--ink)}.checks input{width:20px;height:20px;flex:none;accent-color:var(--primary)}.checks label:last-child{display:block;margin-top:12px}.extraBox{padding:10px 0}.faultCard h3{margin:6px 0 10px}.faultCard .pill{display:inline-block}dialog{overscroll-behavior:contain}dialog>.row:first-child{position:sticky;top:-1px;background:var(--card);z-index:1}
+#notice{position:fixed;bottom:calc(95px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;box-shadow:0 6px 24px #0002;padding:10px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;width:max-content;max-width:92vw;z-index:10;font-size:14px}
+#notice button{color:inherit;text-decoration:underline;background:none}
+.entry.row{flex-wrap:wrap}.entry.row>div:first-child{min-width:0;flex:1}
+.wideActions{flex:0 0 100%;justify-content:flex-start;gap:20px}
+.quick .entry{border:0;padding:0;margin-top:6px}
+.fast,.pr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0 3px}
+.fast button{padding:13px 2px;gap:4px;font-size:14px}
+.pr{grid-template-columns:1fr 1fr;margin:0 0 16px}.pr div{padding:12px;background:var(--tint);border-radius:14px}.pr b{display:block;color:var(--brand);font-size:16px}
+.review{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);margin:14px 0}
+@media(max-width:365px){.fast svg{display:none}}
+</style>
 <script>if(location.hash.includes("tgWebApp"))document.write('<script src="https://telegram.org/js/telegram-web-app.js?65"><\/script>')</script></head><body>
 <header><div class=bar><logo><svg viewBox="0 0 40 40" fill=currentColor><path d="M1 22Q14 2 25 12L33 17Q21 13 14 22T1 22M4 29Q11 34 20 24T39 22Q32 22 25 31T4 29"/></svg>FINPACE</logo><nav></nav><div class=row><button class=themeBtn aria-label="Оформление" onclick="appearance()"></button><button class=blue aria-label="Добавить" onclick="add()">＋ Добавить</button><button class=avatar aria-label="Мой профиль" onclick="settings()">Я</button></div></div></header><main></main><dialog></dialog><script>const $=q=>document.querySelector(q),dlg=$('dialog'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),date=d=>new Date(d+'T12:00'),iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10),shift=(d,n)=>iso(new Date(+date(d)+86400000*n)),fmt=d=>date(d).toLocaleDateString('ru',{day:'numeric',month:'long'}),now=()=>iso(new Date()),num=n=>(+n).toFixed(2).replace('.',','),join=a=>a.join('')
 let day=now(),page=0,idx=0
@@ -183,22 +194,22 @@ tg?.onEvent?.('themeChanged',()=>applyTheme())
 applyTheme()
 function settings(){
 form('Профиль',db,[['nick','Имя','text',tg?.initDataUnsafe?.user?.first_name||'','optional maxlength=36'],['sport','Вид спорта',['Плавание в ластах','Плавание','Открытая вода','Другое']],['name','Название старта','text','','optional maxlength=60'],['end','Дата старта','date','','optional']],x=>Object.assign(db,x))
-$('form').insertAdjacentHTML('beforebegin',themeBar());applyTheme()
+$('form').insertAdjacentHTML('beforebegin',themeBar()+feedbackLink());applyTheme()
 dlg.insertAdjacentHTML('beforeend','<div class=entry><b>Данные на устройстве</b><p class=muted>Перед сменой устройства сохрани копию. В браузере и Telegram записи могут отличаться.</p>'+btn('Скачать копию','backup()','soft')+'<label>Восстановить из копии<input type=file accept=".json" onchange="restore(this)"></label></div>')
 }
 function stats(){
 let start=shift(now(),-((date(now()).getDay()+6)%7)),a=rows().filter(r=>r.date>=start&&r.date<=now()&&r.type<2&&r.status==='Выполнено')
 return '<article class=stats aria-label="Текущая неделя">'+[[a.length,'За неделю'],[a.reduce((s,r)=>s+(+r.m||0),0).toLocaleString('ru'),'Вода, м'],[a.reduce((s,r)=>s+(r.type===1?+r.min:0),0),'Зал, мин']].map(([n,l])=>'<div><b>'+n+'</b><small>'+l+'</small></div>').join('')+'</article>'
 }
-function emptyGoals(){return '<article><b>Добавь первую дистанцию</b><p class=muted>Укажи своё время и цель в секундах. После следующего заплыва здесь появится сравнение.</p>'+btn('＋ Дистанция','goal()','blue')+'</article>'}
+function emptyGoals(){return '<article><b>Добавь первую дистанцию</b><p class=muted>Укажи время и цель, например 36,92 или 1:04,35. После следующего заплыва здесь появится сравнение.</p>'+btn('＋ Дистанция','goal()','blue')+'</article>'}
 
 const rows=()=>db.rows.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id),times=i=>rows().filter(r=>r.type==2&&r.i==i),cur=i=>+(times(i)[0]?.sec||db.goals[i].start),left=()=>Math.round((date(db.end)-date(now()))/86400000)
 function go(i){page=i;draw();scrollTo(0,0)}
 function cards(){if(!db.goals.length)return emptyGoals();return `<div class=grid>${join(db.goals.map((g,i)=>`<article onclick="idx=${i};go(2)" tabindex=0 onkeydown="if(event.key==='Enter')this.click()"><div class=title><span class=icon>${icon([5,5,7,8][i]||5)}</span>${esc(g.name)}</div><div class=num>${num(cur(i))} <small>с</small></div><div class=row><small>Цель ${num(g.target)} с</small><span class=pill>${cur(i)>+g.target?'Ещё '+num(cur(i)-g.target)+' с':'Цель взята'}</span></div></article>`))}</div>`}
-function list(a){return join(a.map(r=>`<div class="entry row"><div><b>${esc([r.owner+' · Вода',r.owner+' · Зал',db.goals[r.i]?.name+' · '+num(r.sec)+' с','Состояние'][r.type])}</b><br><small>${fmt(r.date)} · ${esc(r.type<2?[r.time,r.status,r.min+' мин',r.m&&r.m+' м',r.sets?.replaceAll('\n',' · ')].filter(Boolean).join(' · '):r.type==2?'Контрольный заплыв':[r.feel,'Сон '+r.sleep+' ч','Усталость '+r.tired+'/10',r.kg&&r.kg+' кг','Питание — '+r.food,'Восстановление — '+r.rest].filter(Boolean).join(' · '))}</small><div>${esc([issues.indexOf(r.issue)>0&&issues[observation(r).k],r.planM&&'Ориентир '+r.planM+' м',r.factM&&'Выход '+r.factM+' м',r.at&&'Сбой на '+r.at+' м',r.tech,...(r.extra||[]),r.coach&&'Тренер · '+r.coach,r.note].filter(Boolean).join(' · '))}</div></div>${btn(icon(9),`edit(${r.type},${r.id})`,'soft')}</div>`))||'<p class=muted>Записей пока нет.</p>'}
+function list(a){return join(a.map(r=>`<div class="entry row"><div><b>${esc([r.owner+' · Вода',r.owner+' · Зал',db.goals[r.i]?.name+' · '+num(r.sec)+' с','Состояние'][r.type])}</b><br><small>${fmt(r.date)} · ${esc(r.type<2?[r.time,r.status,r.min+' мин',r.m&&r.m+' м',r.sets?.replaceAll('\n',' · ')].filter(Boolean).join(' · '):r.type==2?'Контрольный заплыв':[r.feel,'Сон '+r.sleep+' ч','Усталость '+r.tired+'/10',r.kg&&r.kg+' кг','Питание — '+r.food,'Восстановление — '+r.rest].filter(Boolean).join(' · '))}</small><div>${esc([issues.indexOf(r.issue)>0&&issues[observation(r).k],r.planM&&'Ориентир '+r.planM+' м',r.factM&&'Выход '+r.factM+' м',r.at&&'Сбой на '+r.at+' м',r.tech,...(r.extra||[]),r.coach&&'Тренер · '+r.coach,r.note].filter(Boolean).join(' · '))}</div></div>${btn(icon(9),`edit(${r.type},${r.id})`,'soft')}${rowTools(r)}</div>`))||'<p class=muted>Записей пока нет.</p>'}
 function calendar(){
 let start=shift(day,-((date(day).getDay()+6)%7)),days=Array.from({length:7},(_,i)=>shift(start,i)),a=rows().filter(r=>days.includes(r.date)&&r.type<2),done=a.filter(r=>r.status=='Выполнено')
-return head('Календарь',`<div class=row>${btn('‹',"moveDay(-7)",'soft')}<small>${fmt(start)} – ${fmt(days[6])}</small>${btn('›','moveDay(7)','soft')}</div>`)+`<article><div class=week>${join(days.map((d,i)=>btn(`<small>${'Пн Вт Ср Чт Пт Сб Вс'.split(' ')[i]}</small><b>${+d.slice(-2)}</b>${join(a.filter(r=>r.date==d).map(r=>`<i style="background:${r.type?'#ffa952':'#56ddeb'}"></i>`))||' '}`,`day='${d}';draw()`,'day '+(d==day?'on':''))))}</div><div class="entry row"><b>${day==now()?'Сегодня, ':''}${fmt(day)}</b>${btn('＋ Тренировка','add(true)','link')}</div>${list(rows().filter(r=>r.date==day).sort((a,b)=>(a.time||'').localeCompare(b.time||'')))}<div class=entry><small>За неделю выполнено ${done.length} из ${a.length} тренировок · ${done.reduce((s,r)=>s+ +r.min,0)} мин · 🟦 Вода   🟧 Зал</small></div></article>`
+return head('Календарь',`<div class=row>${btn('‹',"moveDay(-7)",'soft')}<small>${fmt(start)} – ${fmt(days[6])}</small>${btn('›','moveDay(7)','soft')}</div>`)+`<article>${day!==now()?btn('Вернуться к сегодня','day=now();draw()','link'):''}<div class=week>${join(days.map((d,i)=>btn(`<small>${'Пн Вт Ср Чт Пт Сб Вс'.split(' ')[i]}</small><b>${+d.slice(-2)}</b>${join(a.filter(r=>r.date==d).map(r=>`<i style="background:${r.type?'#ffa952':'#56ddeb'}"></i>`))||' '}`,`day='${d}';draw()`,'day '+(d==day?'on':''))))}</div><div class="entry row"><b>${day==now()?'Сегодня, ':''}${fmt(day)}</b>${btn('＋ Тренировка','add(true)','link')}</div>${list(rows().filter(r=>r.date==day).sort((a,b)=>(a.time||'').localeCompare(b.time||'')))}<div class=entry><small>За неделю выполнено ${done.length} из ${a.length} тренировок · ${done.reduce((s,r)=>s+ +r.min,0)} мин · 🟦 Вода   🟧 Зал</small></div></article>`
 }
 function moveDay(n){day=shift(day,n);draw()}
 function graph(a,target){
@@ -207,7 +218,7 @@ return `<svg class=chart viewBox="0 0 500 130" preserveAspectRatio="none"><path 
 }
 function progress(){if(!db.goals.length)return head("Прогресс")+emptyGoals();
 let g=db.goals[idx],a=times(idx),diff=cur(idx)-g.target
-return head('Прогресс',btn('＋ Дистанция','goal()','link'))+cards()+head(esc(g.name),btn('Изменить цель',`goal(${idx})`,'link'))+`<article>Старт ${num(g.start)} с · Сейчас ${num(cur(idx))} с · Цель ${num(g.target)} с${graph([+g.start,...a.slice().reverse().map(r=>+r.sec)],+g.target)}<p>${diff<=0?'Цель достигнута!':left()>0?`До ${fmt(db.end)} осталось убрать ${num(diff)} с. При равномерном прогрессе ориентир на ${fmt(shift(now(),Math.min(14,left())))} — ${num(cur(idx)-diff*Math.min(14,left())/left())} с. Это план, а не прогноз.`:'Обнови дату старта в профиле.'}</p>${btn('＋ Результат','edit(2)','blue')}${list(a)}</article>`
+return head('Прогресс',btn('＋ Дистанция','goal()','link'))+cards()+head(esc(g.name),btn('Изменить цель',`goal(${idx})`,'link'))+`<article>${bestTime(g,a)}Старт ${num(g.start)} с · Сейчас ${num(cur(idx))} с · Цель ${num(g.target)} с${graph([+g.start,...a.slice().reverse().map(r=>+r.sec)],+g.target)}<p>${diff<=0?'Цель достигнута!':left()>0?`До ${fmt(db.end)} осталось убрать ${num(diff)} с. При равномерном прогрессе ориентир на ${fmt(shift(now(),Math.min(14,left())))} — ${num(cur(idx)-diff*Math.min(14,left())/left())} с. Это план, а не прогноз.`:'Обнови дату старта в профиле.'}</p>${btn('＋ Результат','edit(2)','blue')}${list(a)}</article>`
 }
 const issues=['Без оценки','Без ошибок','Ранний выход из воды после старта','Ранний выход после поворота','Сгибаются колени','Сбивается частота','Потеря скорости на финише','Ошибка на старте','Ошибка на повороте','Другое']
 issues[2]='Раннее всплытие после старта'
@@ -329,29 +340,95 @@ function techniqueFields(r,type){
 function draw(){syncBack();$('.avatar').textContent=Array.from(db.nick||tg?.initDataUnsafe?.user?.first_name||'Я')[0].toUpperCase();
 $('nav').innerHTML=join(tabs.map((s,i)=>btn(icon(i)+s,`go(${i})`,i==page?'on':'')))
 let n=left(),a=rows().filter(r=>r.type==3),w=a.filter(r=>r.kg)
-$('main').innerHTML=page==5?faultPage():page==0?`<section class=hero><div class=row><small>${icon(1)} ${db.end?fmt(db.end)+' '+db.end.slice(0,4):'План сезона'}</small>${btn(icon(9),'settings()')}</div><h1>${esc(db.name||db.sport||'Мой сезон')}</h1><div class=count>${!db.end?btn('Выбрать старт','settings()'):n>0?`До старта <b>${n}</b> ${n%10==1&&n%100!=11?'день':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'дня':'дней'}`:n?'Старт прошёл':'Старт сегодня'}</div></section>`+stats()+faultSummary()+head('Мои дистанции',db.goals.length?btn('＋ Результат','edit(2)','link'):'')+cards()+calendar()+tip():page==1?`<input type=date value="${day}" onchange="if(value){day=value;draw()}">`+faultSummary()+calendar()+head('Все тренировки')+`<article>${list(rows().filter(r=>r.type<2))}</article>`:page==2?progress()+tip():page==3?head('Журнал зала',btn('＋ Зал','edit(1)','blue'))+`<article>${list(rows().filter(r=>r.type==1))}</article>`:head('Самочувствие',btn('＋ Запись','edit(3)','blue'))+`<article><div class=row><b>Желаемый вес</b>${btn(db.mass?esc(db.mass)+' кг · Изменить':'Указать','weightGoal()','soft')}</div>${w.length?graph(w.reverse().map(r=>+r.kg),db.mass?+db.mass:null):''}${list(a)}</article>`+tip()
+$('main').innerHTML=page==5?faultPage():page==0?`<section class=hero><div class=row><small>${icon(1)} ${db.end?fmt(db.end)+' '+db.end.slice(0,4):'План сезона'}</small>${btn(icon(9),'settings()')}</div><h1>${esc(db.name||db.sport||'Мой сезон')}</h1><div class=count>${!db.end?btn('Выбрать старт','settings()'):n>0?`До старта <b>${n}</b> ${n%10==1&&n%100!=11?'день':[2,3,4].includes(n%10)&&![12,13,14].includes(n%100)?'дня':'дней'}`:n?'Старт прошёл':'Старт сегодня'}</div></section>`+dashboard()+stats()+faultSummary()+head('Мои дистанции',db.goals.length?btn('＋ Результат','edit(2)','link'):'')+cards()+tip()+feedbackLink():page==1?`<input type=date value="${day}" onchange="if(value){day=value;draw()}">`+faultSummary()+calendar()+head('Все тренировки')+`<article>${list(rows().filter(r=>r.type<2))}</article>`:page==2?progress()+tip():page==3?head('Журнал зала',btn('＋ Зал','edit(1)','blue'))+`<article>${list(rows().filter(r=>r.type==1))}</article>`:head('Самочувствие',btn('＋ Запись','edit(3)','blue'))+`<article><div class=row><b>Желаемый вес</b>${btn(db.mass?esc(db.mass)+' кг · Изменить':'Указать','weightGoal()','soft')}</div>${w.length?graph(w.reverse().map(r=>+r.kg),db.mass?+db.mass:null):''}${list(a)}</article>`+tip()
 document.querySelectorAll('button').forEach(b=>{if(!b.textContent.trim())b.title='Изменить'})
 }
-function modal(title,body){dlg.innerHTML=`<div class=row><h2>${title}</h2>${btn('Закрыть','dlg.close()')}</div>`+body;dlg.showModal();dlg.scrollTop=0;syncBack()}
+function modal(title,body){if($('#notice'))$('#notice').hidden=true;dlg.innerHTML=`<div class=row><h2>${title}</h2>${btn('Закрыть','dlg.close()')}</div>`+body;dlg.showModal();dlg.scrollTop=0;syncBack()}
 function add(training=false){modal('Добавить',`<div class=fields>${join(types.slice(0,training?2:4).map((s,i)=>btn(icon([5,3,2,4][i])+s,`edit(${i})`,'soft')))}${training?'':btn('Мои ошибки','dlg.close();go(5)','soft')+btn('＋ Ошибка','faultForm()','blue')}</div><small>Дата по умолчанию — ${fmt(day)}. Каждое занятие сохраняется отдельно.</small>`)}
 function form(title,r,fields,save){
 modal(title,`<form><div class=fields>${join(fields.map(([k,l,t='text',v='',attr=''])=>`<label class="${t=='text'||t=='area'?'wide':''}">${l}${Array.isArray(t)?`<select name="${k}">${join(t.map((o,i)=>`<option value="${esc(k=='i'?i:o)}" ${(r[k]??v)==(k=='i'?i:o)?'selected':''}>${esc(o)}</option>`))}</select>`:t=='area'?`<textarea rows=3 name="${k}">${esc(r[k])}</textarea>`:`<input name="${k}" type="${t}" value="${esc(r[k]??v)}" ${t=='number'?'step=0.01 '+(attr.includes('min=')?'':'min=0')+'':''} ${attr} ${attr.includes('optional')?'':'required'}>`}</label>`))}</div><div class=row><button class=blue>Сохранить</button>${r.id?btn('Удалить',`removeRow(${r.id})`,'danger'):''}</div></form>`)
-$('form').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if(Object.values(data).some(x=>x&& !x.trim()))return alert('Проверь поля');if($('.customFault')){data.extra=readChecks().filter(v=>v!==data.issue);if(data.extra.length&&data.issue===issues[1])return alert('Убери отметку «Без ошибок» или дополнительные ошибки.')}save(data);persist()}
+for(const input of document.querySelectorAll('dialog [name=sec],dialog [name=start],dialog [name=target]')){
+ input.type='text';input.placeholder='36,92 или 1:04,35';input.autocomplete='off'
 }
-function persist(){try{localStorage[key]=JSON.stringify(db)}catch{alert('Не удалось сохранить данные в браузере');return}dlg.close();draw();if(tg?.isVersionAtLeast("6.1"))tg.HapticFeedback.notificationOccurred("success")}
+$('form').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));if(Object.values(data).some(x=>x&& !x.trim()))return alert('Проверь поля');if($('.customFault')){data.extra=readChecks().filter(v=>v!==data.issue);if(data.extra.length&&data.issue===issues[1])return alert('Убери отметку «Без ошибок» или дополнительные ошибки.')}if(data.status==='Выполнено'&&data.date>now())return alert('Для будущей даты выбери «В плане».')
+for(const k of ['sec','start','target'])if(k in data){const value=parseRace(data[k]);if(!value)return alert('Укажи время в секундах или минутах, например 36,92 или 1:04,35.');data[k]=value}
+save(data);persist()}
+}
+let snapshot=JSON.stringify(db),undoState=null,toastTimer
+function parseRace(value){
+ const t=String(value).trim().replace(',','.')
+ if(!/^(?:\d{1,3}:[0-5]?\d|\d+)(?:\.\d{1,2})?$/.test(t))return null
+ const [a,b]=t.split(':')
+ const v=b===undefined?+a:60*(+a)+(+b)
+ return v>0&&v<86400?v.toFixed(2):null
+}
+function notice(label,undo=false){
+ let el=$('#notice')
+ if(!el){el=document.createElement('div');el.id='notice';el.setAttribute('role','status');document.body.append(el)}
+ el.innerHTML=esc(label)+(undo?btn('Отменить','revertChange()'):'')
+ el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;undoState=null},6500)
+}
+function revertChange(){
+ if(!undoState)return
+ db=JSON.parse(undoState);idx=Math.min(idx,Math.max(0,db.goals.length-1));persist('Изменение отменено',false)
+}
+function persist(label='Сохранено',undo=true){
+ const next=JSON.stringify(db)
+ try{localStorage[key]=next}catch{db=JSON.parse(snapshot);idx=0;alert('Не удалось сохранить. Освободи место в браузере и повтори ввод.');return}
+ undoState=undo?snapshot:null;snapshot=next
+ dlg.close();draw();notice(label,undo)
+ if(tg?.isVersionAtLeast('6.1'))tg.HapticFeedback.notificationOccurred('success')
+}
+function finishWorkout(id){
+ const r=db.rows.find(x=>x.id===id)
+ if(!r||r.date>now()||r.status!=='В плане')return
+ r.status='Выполнено';persist('Тренировка выполнена')
+}
+function repeatWorkout(id){
+ const src=db.rows.find(x=>x.id===id)
+ if(!src||src.type>1)return
+ const {time,owner,min,m,sets}=src
+ edit(src.type,null,{date:day>now()?day:now(),time,owner,min,m,sets,status:'В плане'})
+}
+function rowTools(r){
+ if(r.type>1)return ''
+ return '<div class="row wideActions">'+(r.status==='В плане'&&r.date<=now()?btn('Готово','finishWorkout('+r.id+')','soft'):'')+btn('Повторить','repeatWorkout('+r.id+')','link')+'</div>'
+}
+function feedbackLink(){return '<div class=review>FINPACE 0.5'+btn('Оставить отзыв','feedback()','link')+'</div>'}
+function dashboard(){
+ const today=now(),all=rows().filter(r=>r.type<2),next=all.filter(r=>r.date>=today&&r.status==='В плане').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0]
+ const last=all.find(r=>r.date<=today&&r.status==='Выполнено')
+ return head('Тренировки',btn('Календарь','go(1)','link'))+'<article class=quick>'+(next?'<small>Ближайшая · '+esc(next.date===today?'сегодня':fmt(next.date))+'</small>'+list([next]):'<b>Нет запланированных тренировок</b>')+'<div class=fast>'+btn(icon(5)+' Вода','logToday(0)','soft')+btn(icon(3)+' Зал','logToday(1)','soft')+btn(icon(2)+' Время','logToday(2)','soft')+'</div>'+(last?btn('Повторить '+(last.type?'зал':'воду')+' за '+fmt(last.date),'repeatWorkout('+last.id+')','link'):'')+'</article>'
+}
+function logToday(type){day=now();edit(type,null,type<2?{status:'Выполнено'}:{})}
+function bestTime(g,a){
+ const best=Math.min(+g.start,...a.map(r=>+r.sec)),change=+(a[1]?.sec||g.start)-cur(idx)
+ return '<div class=pr><div><small>Лучшее время</small><b>'+num(best)+' с</b></div><div><small>К прошлому</small><b>'+(a.length?(Math.abs(change)<.005?'Без изменений':num(Math.abs(change))+' с '+(change>0?'быстрее':'медленнее')):'Нет замеров')+'</b></div></div>'
+}
+function feedback(){
+ modal('Отзыв о FINPACE','<p class=muted>Опиши, что хотелось сделать и где возникла сложность. Данные дневника не прикладываются.</p><label>Раздел<select id=area>'+tabs.concat(['Мои ошибки','Профиль','Другое']).map(x=>'<option>'+x+'</option>').join('')+'</select></label><p><label>Что улучшить?<textarea id=comment rows=4 placeholder="Например, не сразу нашёл, как отметить тренировку"></textarea></label></p>'+btn('Скопировать отзыв','copyReview()','blue')+'<p class=muted id=reviewHint>Вставь текст в чат с тем, кто пригласил тебя на тест.</p>')
+}
+async function copyReview(){
+ let t=$('#comment'),h=$('#reviewHint')
+ if(!t.value.trim()){t.focus();return}
+ let message='FINPACE 0.5 · '+$('#area').value+' — '+t.value.trim()
+ try{await navigator.clipboard.writeText(message);h.textContent='Скопировано. Теперь вставь отзыв в чат.'}
+ catch{t.select();h.textContent='Выделенный текст можно скопировать вручную.'}
+}
 function removeRow(id){if(confirm('Удалить эту запись?')){db.rows=db.rows.filter(r=>r.id!==id);persist()}}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)]));a.download='Finpace-'+now()+'.json';a.click()}
 async function restore(el){try{let x=JSON.parse(await el.files[0].text());if((x.faults!==undefined&&(!Array.isArray(x.faults)||!x.faults.every(r=>Number.isSafeInteger(r.id)&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Array.isArray(r.extra)&&r.extra.every(v=>typeof v==='string'))))||!Array.isArray(x.goals)||!Array.isArray(x.rows)||!x.rows.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&(r.type!==2||(Number.isInteger(+r.i)&&x.goals[+r.i]&&+r.sec>0))&&(!r.kg||+r.kg>0)&&(!r.sets||typeof r.sets==='string'))||!x.goals.every(g=>g.target>0&&g.start>0)||!x.rows.every(r=>Number.isSafeInteger(r.id)&&(!r.extra||Array.isArray(r.extra)&&r.extra.every(v=>typeof v==='string'))&&[0,1,2,3].includes(r.type)&&date(r.date).getTime()&&(!r.i||x.goals[r.i]))||(x.end&&!date(x.end).getTime()))throw Error();if(confirm('Заменить дневник данными из копии?')){db=x;idx=0;page=0;day=now();persist()}}catch{alert('Проверь файл копии')}}
-function goal(i){form('Дистанция',db.goals[i]||{},[['name','Название и стиль'],['start','Исходное время, с','number','','min=0.01'],['target','Цель, с','number','','min=0.01']],x=>{idx=i??db.goals.length;db.goals[idx]=x});if(i===undefined){$("input[name=name]").setAttribute("list","distances");dlg.insertAdjacentHTML("beforeend",'<datalist id=distances>'+['50 м моноласта','100 м моноласта','50 м ныряние','100 м баллон','50 м вольный стиль','100 м вольный стиль'].map(n=>'<option value="'+n+'">').join('')+'</datalist>')}}
-function edit(type,id){if(type===2&&!db.goals.length)return goal();
-let r=db.rows.find(x=>x.id===id)||{},fields=[['date','Дата','date',type>=2&&day>now()?now():day,type>=2?'max='+now():'']]
+function goal(i,first=false){form(first?'Первая дистанция':'Дистанция',db.goals[i]||{},[['name','Название и стиль'],['start',first?'Твой первый результат':'Исходное время','number','','min=0.01'],['target','Целевое время','number','','min=0.01']],x=>{idx=i??db.goals.length;db.goals[idx]=x;if(first)page=2});if(i===undefined){$("input[name=name]").setAttribute("list","distances");dlg.insertAdjacentHTML("beforeend",'<datalist id=distances>'+['50 м моноласта','100 м моноласта','50 м ныряние','100 м баллон','50 м вольный стиль','100 м вольный стиль'].map(n=>'<option value="'+n+'">').join('')+'</datalist>')}}
+function edit(type,id,preset={}){if(type===2&&!db.goals.length)return goal(undefined,true);
+let r=db.rows.find(x=>x.id===id)||preset,fields=[['date','Дата','date',type>=2&&day>now()?now():day,type>=2?'max='+now():'']]
 if(type<2)fields.push(['time','Начало','time','17:00'],['owner','Занятие',['С тренером','Самостоятельно']],['status','Статус',['В плане','Выполнено','Пропущено']],['min','Минуты','number',type?45:135,'min=1'],...type?[['sets','Упражнения · по строке на подход (например, присед 60 кг × 12)','area']]:[['m','Объём, м','number','','optional']])
-if(type==2)fields.push(['i','Дистанция',db.goals.map(g=>g.name),idx],['sec','Время, с','number','','min=0.01'])
+if(type==2)fields.push(['i','Дистанция',db.goals.map(g=>g.name),idx],['sec','Время заплыва','number','','min=0.01'])
 if(type==2||type==0)fields.push(['issue','Техника · главное наблюдение',issues],['planM','Ориентир тренера, м','number','','optional min=0.01'],['factM','Фактический выход, м','number','','optional'],['at','Сбой техники, м','number','','optional'],['tech','Комментарий к технике','area'])
 if(type==3)fields.push(['feel','Самочувствие',['Хорошее','Среднее','Плохое']],['sleep','Сон, ч','number','','max=24'],['tired','Усталость 0–10','number','','max=10'],['kg','Текущий вес, кг','number','','optional'],['food','План питания',['Без отметки','Выполнен','Частично','Пропущен']],['rest','Восстановление',['Без отметки','Выполнено','Частично','Пропущено']])
 fields.push(['note','Заметки','area'])
-form(types[type],r,fields,x=>{if(type===0||type===2){if(![2,3].includes(issues.indexOf(x.issue)))x.planM=x.factM='';else x.at='';if(x.issue===issues[1])x.at=''}day=x.date;if(type==2)idx=+x.i;if(id)Object.assign(r,x);else db.rows.push({...x,id:Date.now(),type});if(type==2)page=2;if(type==3)page=4;if(type<2&&page!=0&&page!=1&&!(page==3&&type==1))page=1})
+form(preset.time?'Повторить тренировку':types[type],r,fields,x=>{if(type===0||type===2){if(![2,3].includes(issues.indexOf(x.issue)))x.planM=x.factM='';else x.at='';if(x.issue===issues[1])x.at=''}day=x.date;if(type==2)idx=+x.i;if(id)Object.assign(r,x);else db.rows.push({...x,id:Date.now(),type});if(type==2)page=2;if(type==3)page=4;if(type<2&&page!=0&&page!=1&&!(page==3&&type==1))page=1})
 if(type===0||type===2)techniqueFields(r,type)
+if(preset.time)$('form').insertAdjacentHTML('afterbegin','<p class=muted>Проверь дату, время и объём. Сохранится отдельная тренировка без прошлых ошибок и замечаний.</p>')
 }
 if(tg){
  tg.ready()
